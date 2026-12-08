@@ -1,0 +1,57 @@
+version: 1
+level: design
+records:
+  - ref: chapter:1
+    status: consolidated
+    fingerprint: 45187c1722cdcdc1
+    label: Chapter 1
+    number: 1
+    baseline:
+      path: editorial/consolidation/baselines/design/chapter_1.md
+      fingerprint: 45187c1722cdcdc1
+    at: 2026-12-08T22:22:25.432Z
+    by: author
+    via: batch
+    revision: 1
+    history:
+      - status: consolidated
+        at: 2026-12-08T22:22:25.432Z
+        by: author
+        via: batch
+        fingerprint: 45187c1722cdcdc1
+  - ref: chapter:2
+    status: consolidated
+    fingerprint: 47f75e2cbf28b064
+    label: Chapter 2
+    number: 2
+    baseline:
+      path: editorial/consolidation/baselines/design/chapter_2.md
+      fingerprint: 47f75e2cbf28b064
+    at: 2026-12-08T22:22:25.432Z
+    by: author
+    via: batch
+    revision: 1
+    history:
+      - status: consolidated
+        at: 2026-12-08T22:22:25.432Z
+        by: author
+        via: batch
+        fingerprint: 47f75e2cbf28b064
+  - ref: chapter:3
+    status: consolidated
+    fingerprint: 901b6c5d3a02c632
+    label: Chapter 3
+    number: 3
+    baseline:
+      path: editorial/consolidation/baselines/design/chapter_3.md
+      fingerprint: 901b6c5d3a02c632
+    at: 2026-12-08T22:22:25.432Z
+    by: author
+    via: batch
+    revision: 1
+    history:
+      - status: consolidated
+        at: 2026-12-08T22:22:25.432Z
+        by: author
+        via: batch
+        fingerprint: 901b6c5d3a02c632
