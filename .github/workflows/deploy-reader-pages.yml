@@ -40,7 +40,7 @@ jobs:
       # the secrets as JSON; the build reads only the listed names and never prints a value. No name: a public book.
       - name: Build reader site
         env:
-          NARRARIUM_BOOK_ROOT: .
+          NARRARIUM_BOOK_ROOT: ../books/book_001
           SITE_BASE: /${{ github.event.repository.name }}/
           READER_PASSWORD_SECRETS: ${{ vars.READER_PASSWORD_SECRETS }}
           NARRARIUM_READER_SECRETS: ${{ toJSON(secrets) }}
