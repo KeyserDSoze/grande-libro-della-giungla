@@ -5,9 +5,19 @@ const MAX_RESUME_LENGTH = 900;
 const MAX_CONTINUATION_LENGTH = 1400;
 const pending = new Map();
 
+// A project (layout 2): the conversations belong to the book, so they land in books/<folder>/conversations (NARRARIUM_BOOK picks the folder or uid when
+// the project has several books; without it, or without a project.md, they stay in <root>/conversations).
+async function resolveConversationsRoot(root) {
+  const manifest = await readFile(path.join(root, "project.md"), "utf8").catch(() => "");
+  const books = [...manifest.matchAll(/uid:\s*(bk-[0-9a-z]+)\W+folder:\s*(book_\d+)/g)].map((match) => ({ uid: match[1], folder: match[2] }));
+  const wanted = process.env.NARRARIUM_BOOK;
+  const book = wanted ? books.find((entry) => entry.uid === wanted || entry.folder === wanted.replace(/^books[\\/]/, "")) : books.length === 1 ? books[0] : undefined;
+  return book ? path.join(root, "books", book.folder) : root;
+}
+
 export const ConversationExportPlugin = async ({ client, worktree, directory }) => {
   const root = worktree || directory;
-  const conversationsDir = path.join(root, "conversations");
+  const conversationsDir = path.join(await resolveConversationsRoot(root), "conversations");
   const sessionsDir = path.join(conversationsDir, "sessions");
 
   return {

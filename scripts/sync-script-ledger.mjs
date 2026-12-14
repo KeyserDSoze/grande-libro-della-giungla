@@ -15,22 +15,24 @@ if (helpRequested) {
     "Usage: npm run sync:script-ledger -- [book-root] [--fail-on-error] [--fail-on-warning]",
     "",
     "Regenerates state/script-ledger.md from scripts/**/*.md without calling an AI.",
-    "If book-root is omitted, the current working directory is used.",
+    "If book-root is omitted, books/book_001 (the book of this project) is used.",
   ].join("\n"));
   process.exit(0);
 }
 
-const rootPath = path.resolve(rootArg ?? process.cwd());
+const rootPath = path.resolve(rootArg ?? "books/book_001");
 const { syncScriptLedger } = await loadNarrarium();
 const result = await syncScriptLedger(rootPath);
 
 console.log(`Script ledger synced at ${result.filePath}.`);
 console.log(`Checks: ${result.errorCount} errors, ${result.warningCount} warnings.`);
 
-if (result.ledger.checks.length > 0) {
+// The checks of the ledger, and the live checks of the prose against the scripts (`checks`; an older core has only the ledger's).
+const checks = result.checks ?? result.ledger.checks;
+if (checks.length > 0) {
   console.log("");
   console.log("Issues:");
-  for (const check of result.ledger.checks) {
+  for (const check of checks) {
     const location = `${check.path}${check.line ? `:${check.line}` : ""}`;
     console.log(`- ${check.severity} ${check.code} ${location}: ${check.message}`);
   }
