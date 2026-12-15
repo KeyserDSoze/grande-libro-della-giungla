@@ -11,6 +11,16 @@ license: MIT
 
 Treat the repository as the canonical source of truth for the book.
 
+## Project layout
+
+This repository is a Narrarium **project** (layout 2): `project.md` at the root lists its books (`books/book_001/`, `books/book_002/`, ...) and its sagas (`sagas/saga_001/`, ...).
+
+- Every path named below (`book.md`, `chapters/`, `characters/`, `ghostwriters/`, `conversations/`, `state/`, `plot.md`, ...) is relative to ONE book folder, `books/<folder>/`, never to the repository root. For example `state/current.md` is `books/book_001/state/current.md`. Do not create book files at the repository root.
+- The repository root holds only tooling: `project.md`, `README.md`, `.github/`, `.opencode/`, `.claude/`, `.vscode/`, `reader/`, `scripts/`, `opencode.jsonc`, `package.json`. `manuscript.yaml` and `build/` belong to each book, in its folder.
+- With the Narrarium MCP tools pass `rootPath` = the repository root and `bookFolder` = the book (`book_001`, `books/book_001` or its uid). `bookFolder` may be left out only when the project has one book; with several, read `project.md` (or call `list_project_books`) and ask which book. Add a book with `add_project_book`; never run `init_book_repo` in a project.
+- A saga folder (`sagas/saga_001/`) keeps the canon shared by its volumes (`saga.md`, `characters/`, `locations/`, `bible/`, ...); each book keeps its own files and refers to it with ids such as `saga:<uid>/character:<slug>`.
+- Scripts run from the repository root: `node scripts/run-manuscript.mjs --book book_001` and `npm run sync:script-ledger -- books/book_001`.
+
 ## Folder model
 
 - \`context.md\` for stable historical, social, geographic, and world-context constraints that should stay in view while writing

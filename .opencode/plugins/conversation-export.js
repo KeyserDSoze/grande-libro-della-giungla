@@ -5,20 +5,28 @@ const MAX_RESUME_LENGTH = 900;
 const MAX_CONTINUATION_LENGTH = 1400;
 const pending = new Map();
 
-// A project (layout 2): the conversations belong to the book, so they land in books/<folder>/conversations (NARRARIUM_BOOK picks the folder or uid when
-// the project has several books; without it, or without a project.md, they stay in <root>/conversations).
+// A project (layout 2): the conversations belong to the book, so they land in books/<folder>/conversations. A project with one book needs nothing; with
+// several books (or none yet, a saga only) NARRARIUM_BOOK must name the folder or the uid of the book: without it nothing is written, and never at the root.
 async function resolveConversationsRoot(root) {
   const manifest = await readFile(path.join(root, "project.md"), "utf8").catch(() => "");
+  if (!manifest) return root;
   const books = [...manifest.matchAll(/uid:\s*(bk-[0-9a-z]+)\W+folder:\s*(book_\d+)/g)].map((match) => ({ uid: match[1], folder: match[2] }));
   const wanted = process.env.NARRARIUM_BOOK;
   const book = wanted ? books.find((entry) => entry.uid === wanted || entry.folder === wanted.replace(/^books[\\/]/, "")) : books.length === 1 ? books[0] : undefined;
-  return book ? path.join(root, "books", book.folder) : root;
+  if (book) return path.join(root, "books", book.folder);
+  const folders = books.map((entry) => entry.folder).join(", ");
+  throw new Error(
+    wanted
+      ? `Narrarium conversation export: NARRARIUM_BOOK="${wanted}" names no book of this project (${folders || "it has no book yet"}). Set NARRARIUM_BOOK to the book folder, for example book_001.`
+      : books.length
+        ? `Narrarium conversation export: this project has several books (${folders}), so the conversations cannot be saved. Set NARRARIUM_BOOK to the book folder, for example ${books[0].folder}.`
+        : "Narrarium conversation export: this project has no book yet, so the conversations cannot be saved. Add a book, then set NARRARIUM_BOOK to its folder, for example book_001.",
+  );
 }
 
 export const ConversationExportPlugin = async ({ client, worktree, directory }) => {
   const root = worktree || directory;
-  const conversationsDir = path.join(await resolveConversationsRoot(root), "conversations");
-  const sessionsDir = path.join(conversationsDir, "sessions");
+  const locate = async () => { const dir = path.join(await resolveConversationsRoot(root), "conversations"); return { conversationsDir: dir, sessionsDir: path.join(dir, "sessions") }; };
 
   return {
     event: async ({ event }) => {
@@ -26,6 +34,7 @@ export const ConversationExportPlugin = async ({ client, worktree, directory }) 
         return;
       }
 
+      const { conversationsDir, sessionsDir } = await locate();
       const sessionId = extractSessionId(event);
       if (!sessionId) {
         return;
@@ -114,6 +123,8 @@ async function exportConversation(client, conversationsDir, sessionsDir, session
     "utf8",
   );
 
+  const bookDirectory = path.dirname(conversationsDir);
+  const bookFolderLabel = path.basename(path.dirname(bookDirectory)) === "books" ? `books/${path.basename(bookDirectory)}` : "";
   const continuationSessionLine = sessionFilePath
     ? `7. conversations/sessions/${baseName}.md`
     : null;
@@ -126,6 +137,7 @@ async function exportConversation(client, conversationsDir, sessionsDir, session
       "",
       "## Read first",
       "",
+      ...(bookFolderLabel ? [`These paths are inside the book folder ${bookFolderLabel}/.`, ""] : []),
       "1. The selected ghostwriters/<slug>.md profile",
       "2. plot.md",
       "3. resumes/total.md",
@@ -228,7 +240,7 @@ function slugify(value) {
 }
 
 function summarizeText(value, maxLength) {
-  const text = String(value || "").replace(/s+/g, " ").trim();
+  const text = String(value || "").replace(/\s+/g, " ").trim();
   if (!text) return "";
   return text.length <= maxLength ? text : `${text.slice(0, maxLength - 3).trim()}...`;
 }

@@ -25,7 +25,7 @@
     }
   },
   "watcher": {
-    "ignore": ["books/book_001/conversations/sessions/**", "books/book_001/conversations/*.json"]
+    "ignore": ["books/book_001/conversations/sessions/**", "books/book_001/conversations/*.json", "**/conversations/**"]
   },
   "mcp": {
     "narrarium": {
